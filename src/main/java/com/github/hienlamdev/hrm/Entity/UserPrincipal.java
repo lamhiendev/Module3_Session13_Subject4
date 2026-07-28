@@ -4,14 +4,27 @@ import jdk.jfr.DataAmount;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 public class UserPrincipal implements UserDetails {
     private User user;
     private Collection<? extends GrantedAuthority> authorities;
+
+    public static UserPrincipal create(User user) {
+        // Chuẩn hóa role thành GrantedAuthority (Spring Security thường dùng tiền tố "ROLE_")
+        List<GrantedAuthority> authorities = List.of(
+                new SimpleGrantedAuthority("ROLE_" + user.getRole())
+        );
+
+        return new UserPrincipal(user, authorities);
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return authorities;
